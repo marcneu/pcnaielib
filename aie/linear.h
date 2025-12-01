@@ -9,6 +9,6 @@ template<typename T,
 void linear_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
                          adf::output_buffer<T> &__restrict matD,
 					     const T (&weights)[K*N],
-                         const T (&biases)[]);
+                         const T (&biases)[4*N]);
 
 #endif

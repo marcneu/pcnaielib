@@ -19,7 +19,7 @@ template<typename T,
 void linear_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
                          adf::output_buffer<T> &__restrict matD,
 					     const T (&weights)[K*N],
-                         const T (&biases)[]){
+                         const T (&biases)[4*N]){
 	aie::set_saturation(aie::saturation_mode::saturate);
 
 	// 4x8x4 for int8 and 4x4x4 for int16 was used by Till
@@ -40,30 +40,31 @@ void linear_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
 	for (unsigned i = 0; i < (M/M_API); i+=2)
     chess_flatten_loop 
 	{
-        T * __restrict pC1 = pC;
         T * __restrict pD1 = pD + (i * (N/N_API)) * MMUL::size_C;
 		T * __restrict pD2 = pD + ((i+1) * (N/N_API)) * MMUL::size_C;
 
 		for (unsigned j = 0; j < (N/N_API); j+=2)
 		chess_flatten_loop
 		{
-			const T * __restrict pA1 = pA + ( i * (K/K_API) + 0) * MMUL::size_A;
-			const T * __restrict pA2 = pA + ( (i+1) * (K/K_API) + 0) * MMUL::size_A;
-			const T * __restrict pB1 = pB + ( 0 * (N/N_API) + j) * MMUL::size_B;
-			const T * __restrict pB2 = pB + ( 0 * (N/N_API) + (j+1)) * MMUL::size_B;
-			
+            //@TODO: Check if these constants are actually fixed or depend on some dimensions.
+			//Marc: My guess is it depends on  2 * N / N_API 
+            const T * __restrict pC0 = pC + 16 * j;
+            const T * __restrict pC1 = pC + 16 *(j+1);
+
             MMUL D00;
 			MMUL D01;
 			MMUL D10;
 			MMUL D11;
 
-            //@TODO: Check if these constants are actually fixed or depend on some dimensions.
-			//Marc: My guess is it depends on  2 * N / N_API 
-            D00 = aie::load_v<MMUL::size_C>(pC1);
-			D01 = aie::load_v<MMUL::size_C>(pC1+16);
-			D10 = aie::load_v<MMUL::size_C>(pC1);
-			D11 = aie::load_v<MMUL::size_C>(pC1+16);
-            pC1 += 32;
+            D00 = aie::load_v<MMUL::size_C>(pC0);
+			D01 = aie::load_v<MMUL::size_C>(pC1);
+			D10 = aie::load_v<MMUL::size_C>(pC0);
+			D11 = aie::load_v<MMUL::size_C>(pC1);
+
+			const T * __restrict pA1 = pA + ( i * (K/K_API) + 0) * MMUL::size_A;
+			const T * __restrict pA2 = pA + ( (i+1) * (K/K_API) + 0) * MMUL::size_A;
+			const T * __restrict pB1 = pB + ( 0 * (N/N_API) + j) * MMUL::size_B;
+			const T * __restrict pB2 = pB + ( 0 * (N/N_API) + (j+1)) * MMUL::size_B;
 
     		aie::vector<T, MMUL::size_A> A0 = aie::load_v<MMUL::size_A>(pA1); pA1 += MMUL::size_A;
 			aie::vector<T, MMUL::size_A> A1 = aie::load_v<MMUL::size_A>(pA2); pA2 += MMUL::size_A;
