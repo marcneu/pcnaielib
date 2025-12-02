@@ -12,14 +12,15 @@ struct derive_k_api<int8> {
 };
 
 template<typename T,
+         typename U,
          int M,
          int K,
          int N,
          int S>
-void linear_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
-                         adf::output_buffer<T> &__restrict matD,
-					     const T (&weights)[K*N],
-                         const T (&biases)[4*N]){
+void dense_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
+                        adf::output_buffer<U> &__restrict matD,
+					    const T (&weights)[K*N],
+                        const T (&biases)[4*N]){
 	aie::set_saturation(aie::saturation_mode::saturate);
 
 	// 4x8x4 for int8 and 4x4x4 for int16 was used by Till
@@ -35,21 +36,21 @@ void linear_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
     const T* __restrict pC = biases;
     const T* __restrict pB = weights;
 	const T* __restrict pA = matA.data();
-    T* __restrict pD = matD.data();
+    U* __restrict pD = matD.data();
 
 	for (unsigned i = 0; i < (M/M_API); i+=2)
     chess_flatten_loop 
 	{
-        T * __restrict pD1 = pD + (i * (N/N_API)) * MMUL::size_C;
-		T * __restrict pD2 = pD + ((i+1) * (N/N_API)) * MMUL::size_C;
+        U * __restrict pD1 = pD + (i * (N/N_API)) * MMUL::size_C;
+		U * __restrict pD2 = pD + ((i+1) * (N/N_API)) * MMUL::size_C;
 
 		for (unsigned j = 0; j < (N/N_API); j+=2)
 		chess_flatten_loop
 		{
             //@TODO: Check if these constants are actually fixed or depend on some dimensions.
 			//Marc: My guess is it depends on  2 * N / N_API 
-            const T * __restrict pC0 = pC + 16 * j;
-            const T * __restrict pC1 = pC + 16 *(j+1);
+            const T* __restrict pC0 = pC + 16 * j;
+            const T* __restrict pC1 = pC + 16 *(j+1);
 
             MMUL D00;
 			MMUL D01;
@@ -90,10 +91,10 @@ void linear_MxK_with_KxN(adf::input_buffer<T> &__restrict matA,
 				D11.mac(A1, B1);
 			}
 
-            aie::store_v(pD1, D00.template to_vector<T>(S)); pD1 +=MMUL::size_C;
-			aie::store_v(pD1, D01.template to_vector<T>(S)); pD1 +=MMUL::size_C;
-			aie::store_v(pD2, D10.template to_vector<T>(S)); pD2 +=MMUL::size_C;
-			aie::store_v(pD2, D11.template to_vector<T>(S)); pD2 +=MMUL::size_C;
+            aie::store_v(pD1, D00.template to_vector<U>(S)); pD1 +=MMUL::size_C;
+			aie::store_v(pD1, D01.template to_vector<U>(S)); pD1 +=MMUL::size_C;
+			aie::store_v(pD2, D10.template to_vector<U>(S)); pD2 +=MMUL::size_C;
+			aie::store_v(pD2, D11.template to_vector<U>(S)); pD2 +=MMUL::size_C;
 		}
 	}
 }
