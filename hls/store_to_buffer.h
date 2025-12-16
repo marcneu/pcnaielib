@@ -14,7 +14,7 @@ static void store_to_buffer(hls::stream<std::array<T, F>> inputStream[PAR],
         for(int p = 0; p < PAR; p++) {
             inputStream[p] >> input; 
             for(int f = 0; f < F; f++) {
-                buffer[p*II + ii][f] = input[f];
+                buffer[ii*PAR + p][f] = input[f];
             }
         }
     }
