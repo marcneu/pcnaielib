@@ -30,7 +30,8 @@ template<typename input_t,
          int M,
          int K,
          int N,
-         int S>
+         int SO,
+		 int SB>
 void dense_MxK_with_KxN(adf::input_buffer<input_t> &__restrict in,
                         adf::output_buffer<output_t> &__restrict out,
 					    const weight_t (&weights)[K*N],
@@ -71,10 +72,14 @@ void dense_MxK_with_KxN(adf::input_buffer<input_t> &__restrict in,
 			MMUL D10;
 			MMUL D11;
 
-            D00 = aie::load_v<MMUL::size_C>(pC0);
-			D01 = aie::load_v<MMUL::size_C>(pC1);
-			D10 = aie::load_v<MMUL::size_C>(pC0);
-			D11 = aie::load_v<MMUL::size_C>(pC1);
+			auto C00 = aie::load_v<MMUL::size_C>(pC0);
+            D00 = ups(C00,SB);
+			auto C01 = aie::load_v<MMUL::size_C>(pC1);
+			D01 = ups(C01,SB);
+			auto C10 = aie::load_v<MMUL::size_C>(pC0);
+			D10 = ups(C10,SB);
+			auto C11 = aie::load_v<MMUL::size_C>(pC1);
+			D11 = ups(C11,SB);
 
 			const input_t * __restrict pA1 = pA + ( i * (K/K_API) + 0) * MMUL::size_A;
 			const input_t * __restrict pA2 = pA + ( (i+1) * (K/K_API) + 0) * MMUL::size_A;
@@ -105,10 +110,10 @@ void dense_MxK_with_KxN(adf::input_buffer<input_t> &__restrict in,
 				D11.mac(A1, B1);
 			}
 
-            aie::store_v(pD1, D00.template to_vector<output_t>(S)); pD1 +=MMUL::size_C;
-			aie::store_v(pD1, D01.template to_vector<output_t>(S)); pD1 +=MMUL::size_C;
-			aie::store_v(pD2, D10.template to_vector<output_t>(S)); pD2 +=MMUL::size_C;
-			aie::store_v(pD2, D11.template to_vector<output_t>(S)); pD2 +=MMUL::size_C;
+            aie::store_v(pD1, D00.template to_vector<output_t>(SO)); pD1 +=MMUL::size_C;
+			aie::store_v(pD1, D01.template to_vector<output_t>(SO)); pD1 +=MMUL::size_C;
+			aie::store_v(pD2, D10.template to_vector<output_t>(SO)); pD2 +=MMUL::size_C;
+			aie::store_v(pD2, D11.template to_vector<output_t>(SO)); pD2 +=MMUL::size_C;
 		}
 	}
 }

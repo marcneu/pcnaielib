@@ -7,7 +7,8 @@ template<typename input_t,
          int M,
          int K,
          int N,
-         int S>
+         int S0,
+         int SB>
 void dense_MxK_with_KxN(adf::input_buffer<input_t> &__restrict in,
                         adf::output_buffer<output_t> &__restrict out,
 					    const weight_t (&weights)[K*N],
