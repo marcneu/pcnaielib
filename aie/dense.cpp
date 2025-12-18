@@ -72,37 +72,23 @@ void dense_MxK_with_KxN(adf::input_buffer<input_t> &__restrict in,
 			MMUL D10;
 			MMUL D11;
 
-			auto C00 = aie::load_v<MMUL::size_C>(pC0);
-            D00 = ups(C00,SB);
-			auto C01 = aie::load_v<MMUL::size_C>(pC1);
-			D01 = ups(C01,SB);
-			auto C10 = aie::load_v<MMUL::size_C>(pC0);
-			D10 = ups(C10,SB);
-			auto C11 = aie::load_v<MMUL::size_C>(pC1);
-			D11 = ups(C11,SB);
+            D00 = MMUL(aie::load_v<MMUL::size_C>(pC0), SB);
+            D01 = MMUL(aie::load_v<MMUL::size_C>(pC1), SB);
+            D10 = MMUL(aie::load_v<MMUL::size_C>(pC0), SB);
+            D11 = MMUL(aie::load_v<MMUL::size_C>(pC1), SB);
 
 			const input_t * __restrict pA1 = pA + ( i * (K/K_API) + 0) * MMUL::size_A;
 			const input_t * __restrict pA2 = pA + ( (i+1) * (K/K_API) + 0) * MMUL::size_A;
 			const weight_t * __restrict pB1 = pB + ( 0 * (N/N_API) + j) * MMUL::size_B;
 			const weight_t * __restrict pB2 = pB + ( 0 * (N/N_API) + (j+1)) * MMUL::size_B;
 
-    		aie::vector<input_t, MMUL::size_A> A0 = aie::load_v<MMUL::size_A>(pA1); pA1 += MMUL::size_A;
-			aie::vector<input_t, MMUL::size_A> A1 = aie::load_v<MMUL::size_A>(pA2); pA2 += MMUL::size_A;
-			aie::vector<weight_t, MMUL::size_B> B0 = aie::load_v<MMUL::size_B>(pB1); pB1 += MMUL::size_B * (N/N_API);
-			aie::vector<weight_t, MMUL::size_B> B1 = aie::load_v<MMUL::size_B>(pB2); pB2 += MMUL::size_B * (N/N_API);
-
-			D00.mul(A0, B0);
-			D01.mul(A0, B1);
-			D10.mul(A1, B0);
-			D11.mul(A1, B1);
-
-            for (unsigned k = 0; k < (K/K_API)-1; k++)
+            for (unsigned k = 0; k < (K/K_API); k++)
 			chess_flatten_loop
 			{
-				A0 = aie::load_v<MMUL::size_A>(pA1); pA1 += MMUL::size_A;
-				A1 = aie::load_v<MMUL::size_A>(pA2); pA2 += MMUL::size_A;
-				B0 = aie::load_v<MMUL::size_B>(pB1); pB1 += MMUL::size_B * (N/N_API);
-				B1 = aie::load_v<MMUL::size_B>(pB2); pB2 += MMUL::size_B * (N/N_API);
+				auto A0 = aie::load_v<MMUL::size_A>(pA1); pA1 += MMUL::size_A;
+				auto A1 = aie::load_v<MMUL::size_A>(pA2); pA2 += MMUL::size_A;
+				auto B0 = aie::load_v<MMUL::size_B>(pB1); pB1 += MMUL::size_B * (N/N_API);
+				auto B1 = aie::load_v<MMUL::size_B>(pB2); pB2 += MMUL::size_B * (N/N_API);
 
                 D00.mac(A0, B0);
 				D01.mac(A0, B1);
