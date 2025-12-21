@@ -15,6 +15,7 @@ static void pack(hls::stream<std::array<T, F>>& stream,
         for(int f = 0; f<F; f++) {
             output.data(FEATURE_WIDTH*(f+1)-1,FEATURE_WIDTH*f) = features[f](FEATURE_WIDTH-1, 0);
         }
+        output.last = (ii == II-1) ? 1 : 0;
         plio << output;
     }
 }
@@ -35,6 +36,7 @@ static void pack(hls::stream<std::array<T, F>> stream[PAR],
             for(int f = 0; f<F; f++) {
                 output.data(FEATURE_WIDTH*(f+1)-1,FEATURE_WIDTH*f) = features[f](FEATURE_WIDTH-1, 0);
             }
+            output.last = (ii == II-1) ? 1 : 0;
             plio[p] << output;
         }
     }
