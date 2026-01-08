@@ -16,7 +16,7 @@ static void retile_rowmajor_NxM_to_RxS(std::array<T, M> buffer[N],
                                        hls::stream<std::array<T, S>> outputStream[R]) {
     const int II = N * M / (R * S);
     for(int ii = 0; ii < II; ii++) {
-        #pragma HLS PIPELINE II=1 rewind
+        #pragma HLS PIPELINE II=1 style=flp
         for(int r = 0; r < R; r++) {
             std::array<T,M> datarow = buffer[N/R*r + ii/(M/S)];
             std::array<T, S> output;

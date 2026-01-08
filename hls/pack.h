@@ -28,7 +28,7 @@ template<typename T,
 static void pack(hls::stream<std::array<T, F>> stream[PAR],
                  hls::stream<ap_axiu<PLIO_WIDTH, 0, 0, 0>> plio[PAR]) {
     for(int ii = 0; ii < II; ii++) {
-        #pragma HLS PIPELINE II=1 rewind
+        #pragma HLS PIPELINE II=1 style=flp
         for(int p = 0; p < PAR; p++) {
             std::array<T, F> features;
             stream[p] >> features;
