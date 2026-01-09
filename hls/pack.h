@@ -4,7 +4,8 @@
 template<typename T,
          int PLIO_WIDTH,
          int FEATURE_WIDTH,
-         int F>
+         int F,
+         int II>
 static void pack(hls::stream<std::array<T, F>>& stream,
                  hls::stream<ap_axiu<PLIO_WIDTH, 0, 0, 0>>& plio) {
     std::array<T, F> features;
@@ -24,7 +25,8 @@ template<typename T,
          int PLIO_WIDTH,
          int FEATURE_WIDTH,
          int F,
-         int PAR>
+         int PAR,
+         int II>
 static void pack(hls::stream<std::array<T, F>> stream[PAR],
                  hls::stream<ap_axiu<PLIO_WIDTH, 0, 0, 0>> plio[PAR]) {
     for(int ii = 0; ii < II; ii++) {
